@@ -9,12 +9,14 @@ def delivery_fee(region, express):
 
 def calculate_total(items, coupon="", loyalty=False, express=False, region="local"):
     subtotal = 0
+    requested = {}
     for item in items:
         product = next((p for p in PRODUCTS if p.id == item["product_id"]), None)
         if product is None:
             raise ValueError("Unknown product")
         amount = int(item["quantity"])
-        if amount < 1 or amount > product.stock:
+        requested[product.id] = requested.get(product.id, 0) + amount
+        if amount < 1 or requested[product.id] > product.stock:
             raise ValueError("Incorrect quantity")
         subtotal += product.price * amount
     if coupon == "SAVE10":
